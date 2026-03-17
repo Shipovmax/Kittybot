@@ -1,4 +1,4 @@
-# Для коректной работы создайте .env и задайте переменную
+# For correct operation, create a .env file and set the variable
 # TOKEN=
 
 import logging
@@ -25,11 +25,11 @@ def get_new_image():
     try:
         response = requests.get(URL)
         if response.status_code != 200:
-            raise Exception(f'Сервер вернул код {response.status_code}')
+            raise Exception(f'The server returned status code {response.status_code}')
 
         response = response.json()
     except Exception as error:
-        logging.error(f'Ошибка при запросе к основному API: {error}')
+        logging.error(f'Error while requesting the primary API: {error}')
         new_url = 'https://api.thedogapi.com/v1/images/search'
         response = requests.get(new_url).json()
 
@@ -51,7 +51,7 @@ def wake_up(message):
 
     bot.send_message(
         chat_id=chat_id,
-        text=f'Привет, {name}. Посмотри, какого котика я тебе нашел',
+        text=f'Hello, {name}. Take a look at the kitty I found for you',
         reply_markup=keyboard,
     )
 
@@ -61,7 +61,7 @@ def wake_up(message):
 def say_hi(message):
     chat = message.chat
     chat_id = chat.id
-    bot.send_message(chat_id=chat_id, text='Привет, я KittyBot!')
+    bot.send_message(chat_id=chat_id, text='Hello, I am KittyBot!')
 
 def main():
     bot.polling(none_stop=True)
