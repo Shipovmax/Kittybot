@@ -11,18 +11,18 @@ from telebot import TeleBot, types
 
 load_dotenv()
 
-secret_token = os.getenv('TOKEN')
+secret_token = os.getenv("TOKEN")
 bot = TeleBot(token=secret_token)
 
 logging.basicConfig(
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
     level=logging.INFO,
 )
 
 # NOTE: no angle brackets around the URL — a literal '<'/'>' in the string
 # makes every request fail and silently forces the dog-API fallback below.
-URL = 'https://api.thecatapi.com/v1/images/search'
-FALLBACK_URL = 'https://api.thedogapi.com/v1/images/search'
+URL = "https://api.thecatapi.com/v1/images/search"
+FALLBACK_URL = "https://api.thedogapi.com/v1/images/search"
 REQUEST_TIMEOUT_SECONDS = 10
 
 
@@ -39,69 +39,79 @@ def get_new_image() -> Optional[str]:
         response = requests.get(URL, timeout=REQUEST_TIMEOUT_SECONDS)
         response.raise_for_status()
         payload = response.json()
-        return payload[0].get('url')
+        return payload[0].get("url")
     except (requests.RequestException, ValueError, IndexError, KeyError) as error:
-        logging.error(f'Error while requesting the primary API: {error}')
+        logging.error(f"Error while requesting the primary API: {error}")
 
     try:
         response = requests.get(FALLBACK_URL, timeout=REQUEST_TIMEOUT_SECONDS)
         response.raise_for_status()
         payload = response.json()
-        return payload[0].get('url')
+        return payload[0].get("url")
     except (requests.RequestException, ValueError, IndexError, KeyError) as error:
-        logging.error(f'Error while requesting the fallback API: {error}')
+        logging.error(f"Error while requesting the fallback API: {error}")
         return None
 
 
-@bot.message_handler(commands=['newcat'])
+@bot.message_handler(commands=["newcat"])
 def new_cat(message: types.Message) -> None:
     chat_id = message.chat.id
     image_url = get_new_image()
     if image_url is None:
-        bot.send_message(chat_id=chat_id, text='Sorry, no photo available right now — please try again later.')
+        bot.send_message(
+            chat_id=chat_id,
+            text="Sorry, no photo available right now — please try again later.",
+        )
         return
     try:
         bot.send_photo(chat_id, image_url)
     except Exception as error:
-        logging.error(f'Failed to send photo to chat {chat_id}: {error}')
-        bot.send_message(chat_id=chat_id, text='Sorry, something went wrong while sending the photo.')
+        logging.error(f"Failed to send photo to chat {chat_id}: {error}")
+        bot.send_message(
+            chat_id=chat_id, text="Sorry, something went wrong while sending the photo."
+        )
 
 
-@bot.message_handler(commands=['start'])
+@bot.message_handler(commands=["start"])
 def wake_up(message: types.Message) -> None:
     chat_id = message.chat.id
     name = message.from_user.first_name
     keyboard = types.ReplyKeyboardMarkup(resize_keyboard=True)
-    button = types.KeyboardButton('/newcat')
+    button = types.KeyboardButton("/newcat")
     keyboard.add(button)
 
     bot.send_message(
         chat_id=chat_id,
-        text=f'Hello, {name}. Take a look at the kitty I found for you',
+        text=f"Hello, {name}. Take a look at the kitty I found for you",
         reply_markup=keyboard,
     )
 
     image_url = get_new_image()
     if image_url is None:
-        bot.send_message(chat_id=chat_id, text='Sorry, no photo available right now — please try again later.')
+        bot.send_message(
+            chat_id=chat_id,
+            text="Sorry, no photo available right now — please try again later.",
+        )
         return
     try:
         bot.send_photo(chat_id, image_url)
     except Exception as error:
-        logging.error(f'Failed to send photo to chat {chat_id}: {error}')
-        bot.send_message(chat_id=chat_id, text='Sorry, something went wrong while sending the photo.')
+        logging.error(f"Failed to send photo to chat {chat_id}: {error}")
+        bot.send_message(
+            chat_id=chat_id, text="Sorry, something went wrong while sending the photo."
+        )
 
 
-@bot.message_handler(content_types=['text'])
+@bot.message_handler(content_types=["text"])
 def say_hi(message: types.Message) -> None:
     chat = message.chat
     chat_id = chat.id
-    bot.send_message(chat_id=chat_id, text='Hello, I am KittyBot!')
+    bot.send_message(chat_id=chat_id, text="Hello, I am KittyBot!")
 
 
 def main() -> None:
     bot.polling(none_stop=True)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
